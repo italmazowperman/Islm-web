@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQUAGOLD — Mobile Car Detailing Dubai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --acid: #C8FF00;
+    --acid2: #AAEE00;
+    --black: #020202;
+    --dark: #0A0A0A;
+    --chrome: #E8E8E8;
+    --glass: rgba(200,255,0,0.06);
+    --glass2: rgba(255,255,255,0.04);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--chrome);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--acid);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--acid);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    opacity: 0.5;
+  }
+
+  /* LANG SWITCHER */
+  .lang-switcher {
+    position: fixed;
+    top: 28px; right: 32px;
+    z-index: 1000;
+    display: flex;
+    gap: 6px;
+  }
+  .lang-btn {
+    background: transparent;
+    border: 1px solid rgba(200,255,0,0.3);
+    color: var(--chrome);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    background: var(--acid);
+    color: var(--black);
+    border-color: var(--acid);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(2,2,2,0.95), transparent);
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-shadow: 0 0 40px rgba(200,255,0,0.5);
+  }
+  .logo span { color: var(--chrome); }
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--chrome);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: all 0.2s;
+    font-family: 'Space Mono', monospace;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--acid); }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  #canvas-hero {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    padding: 0 48px;
+    max-width: 800px;
+  }
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(72px, 10vw, 140px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0;
+  }
+  .hero-title .accent { color: var(--acid); display: block; }
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 16px;
+    line-height: 1.7;
+    opacity: 0;
+    max-width: 480px;
+    color: rgba(232,232,232,0.7);
+  }
+  .hero-cta {
+    margin-top: 44px;
+    display: flex;
+    gap: 16px;
+    opacity: 0;
+  }
+  .btn-primary {
+    background: var(--acid);
+    color: var(--black);
+    border: none;
+    padding: 16px 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 20px 60px rgba(200,255,0,0.4);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--chrome);
+    border: 1px solid rgba(232,232,232,0.3);
+    padding: 16px 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--acid);
+    color: var(--acid);
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.5;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--acid), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--acid);
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .stat-item {
+    text-align: center;
+    color: var(--black);
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 36px;
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  /* SECTION STYLES */
+  section {
+    padding: 120px 48px;
+  }
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(48px, 6vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    margin-bottom: 48px;
+  }
+
+  /* SERVICES */
+  #services { background: var(--dark); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+    margin-top: 60px;
+  }
+  .service-card {
+    background: var(--glass2);
+    border: 1px solid rgba(200,255,0,0.08);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    cursor: pointer;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(200,255,0,0.08) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-card:hover { border-color: rgba(200,255,0,0.4); transform: translateY(-4px); }
+  .service-icon {
+    font-size: 48px;
+    margin-bottom: 24px;
+    display: block;
+  }
+  .service-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--acid);
+    margin-bottom: 12px;
+  }
+  .service-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(232,232,232,0.6);
+  }
+  .service-items {
+    margin-top: 20px;
+    list-style: none;
+  }
+  .service-items li {
+    font-size: 13px;
+    color: rgba(232,232,232,0.7);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: 'Space Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .service-items li::before { content: '→'; color: var(--acid); }
+
+  /* PACKAGES */
+  #packages { background: var(--black); }
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .package-card {
+    border: 1px solid rgba(200,255,0,0.15);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    background: var(--glass2);
+  }
+  .package-card.featured {
+    border-color: var(--acid);
+    background: rgba(200,255,0,0.05);
+  }
+  .package-card.featured::after {
+    content: 'MOST POPULAR';
+    position: absolute;
+    top: 20px; right: -30px;
+    background: var(--acid);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 40px;
+    transform: rotate(45deg);
+  }
+  .package-card:hover { transform: translateY(-8px); box-shadow: 0 40px 80px rgba(200,255,0,0.1); }
+  .package-tier {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .package-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 52px;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+  .package-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 32px;
+  }
+  .price-amount {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 72px;
+    color: var(--acid);
+    line-height: 1;
+  }
+  .price-currency {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: rgba(232,232,232,0.5);
+  }
+  .package-features {
+    list-style: none;
+    margin-bottom: 36px;
+  }
+  .package-features li {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 13px;
+    color: rgba(232,232,232,0.75);
+    font-family: 'Space Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .package-features li::before { content: '✓'; color: var(--acid); font-weight: 700; }
+
+  /* CALCULATOR */
+  #calculator { background: var(--dark); }
+  .calc-container {
+    max-width: 700px;
+    margin: 60px auto 0;
+    border: 1px solid rgba(200,255,0,0.2);
+    padding: 48px;
+    background: var(--glass2);
+    position: relative;
+  }
+  .calc-container::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 40px; right: 40px; height: 2px;
+    background: var(--acid);
+  }
+  .calc-row {
+    margin-bottom: 28px;
+  }
+  .calc-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .calc-select, .calc-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200,255,0,0.2);
+    color: var(--chrome);
+    padding: 14px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .calc-select:focus, .calc-input:focus {
+    outline: none;
+    border-color: var(--acid);
+  }
+  .calc-result {
+    margin-top: 36px;
+    padding: 28px;
+    background: rgba(200,255,0,0.08);
+    border: 1px solid rgba(200,255,0,0.3);
+    text-align: center;
+  }
+  .calc-result-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(232,232,232,0.5);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .calc-result-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 80px;
+    color: var(--acid);
+    line-height: 1;
+  }
+  .calc-result-currency {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: rgba(232,232,232,0.5);
+  }
+
+  /* HOW IT WORKS */
+  #how { background: var(--black); }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0;
+    margin-top: 60px;
+    position: relative;
+  }
+  .step {
+    padding: 40px 32px;
+    border: 1px solid rgba(200,255,0,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .step-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 120px;
+    color: rgba(200,255,0,0.06);
+    position: absolute;
+    top: -20px; right: -10px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .step-icon { font-size: 36px; margin-bottom: 20px; display: block; }
+  .step-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: var(--acid);
+    margin-bottom: 12px;
+  }
+  .step-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(232,232,232,0.6);
+  }
+
+  /* MAP */
+  #coverage { background: var(--dark); }
+  #map {
+    width: 100%;
+    height: 450px;
+    margin-top: 48px;
+    border: 1px solid rgba(200,255,0,0.2);
+    filter: grayscale(100%) invert(1) hue-rotate(180deg) saturate(0.3);
+  }
+
+  /* BOOKING */
+  #booking { background: var(--black); }
+  .booking-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-top: 60px;
+  }
+  .booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--acid);
+    text-transform: uppercase;
+  }
+  .form-input, .form-select, .form-textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,255,0,0.15);
+    color: var(--chrome);
+    padding: 14px 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--acid);
+  }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .date-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .geo-btn {
+    background: rgba(200,255,0,0.1);
+    border: 1px solid rgba(200,255,0,0.3);
+    color: var(--acid);
+    padding: 14px 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .geo-btn:hover { background: rgba(200,255,0,0.2); }
+  .geo-status {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(232,232,232,0.4);
+    margin-top: 6px;
+  }
+  .booking-info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .contact-card {
+    border: 1px solid rgba(200,255,0,0.12);
+    padding: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s;
+    text-decoration: none;
+    color: var(--chrome);
+  }
+  .contact-card:hover { border-color: var(--acid); background: rgba(200,255,0,0.05); }
+  .contact-icon { font-size: 32px; }
+  .contact-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .contact-value { font-size: 16px; font-weight: 600; }
+
+  /* ABOUT */
+  #about { background: var(--dark); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .about-visual {
+    position: relative;
+    height: 500px;
+  }
+  #canvas-about {
+    width: 100%;
+    height: 100%;
+  }
+  .about-text p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(232,232,232,0.7);
+    margin-bottom: 20px;
+  }
+  .about-values {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 36px;
+  }
+  .value-item {
+    padding: 20px;
+    border: 1px solid rgba(200,255,0,0.12);
+    transition: border-color 0.2s;
+  }
+  .value-item:hover { border-color: var(--acid); }
+  .value-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .value-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--acid);
+    text-transform: uppercase;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(200,255,0,0.1);
+    padding: 60px 48px 32px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 48px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--acid);
+    margin-bottom: 16px;
+  }
+  .footer-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(232,232,232,0.4);
+    max-width: 280px;
+  }
+  .footer-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--acid);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 10px; }
+  .footer-links a {
+    color: rgba(232,232,232,0.5);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--acid); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(232,232,232,0.25);
+  }
+
+  /* NOISE OVERLAY */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  /* GLOWING LINES */
+  .glow-line {
+    position: absolute;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--acid), transparent);
+    opacity: 0.3;
+    width: 100%;
+    left: 0;
+  }
+
+  /* WHATSAPP FLOAT */
+  .whatsapp-float {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 900;
+    background: #25D366;
+    color: #fff;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 8px 32px rgba(37,211,102,0.4);
+    text-decoration: none;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: waPulse 3s ease infinite;
+  }
+  .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(37,211,102,0.6); }
+  @keyframes waPulse {
+    0%,100% { box-shadow: 0 8px 32px rgba(37,211,102,0.4); }
+    50% { box-shadow: 0 8px 48px rgba(37,211,102,0.7), 0 0 0 10px rgba(37,211,102,0.1); }
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .hero-content { padding: 0 24px; }
+    .booking-grid, .about-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    .date-time-row { grid-template-columns: 1fr; }
+    .about-visual { height: 300px; }
+    stats-bar { padding: 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/971500000000" class="whatsapp-float" target="_blank">💬</a>
+
+<!-- LANG SWITCHER -->
+<div class="lang-switcher">
+  <button class="lang-btn active" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('ar')">AR</button>
+  <button class="lang-btn" onclick="setLang('ru')">RU</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">AQUA<span>GOLD</span></div>
+  <ul class="nav-links">
+    <li><a href="#services" data-i18n="nav_services">Services</a></li>
+    <li><a href="#packages" data-i18n="nav_packages">Packages</a></li>
+    <li><a href="#how" data-i18n="nav_how">How It Works</a></li>
+    <li><a href="#coverage" data-i18n="nav_coverage">Coverage</a></li>
+    <li><a href="#booking" data-i18n="nav_book">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="canvas-hero"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag" data-i18n="hero_tag">Premium Mobile Detailing · Dubai</div>
+    <h1 class="hero-title">
+      <span data-i18n="hero_title1">We Come</span>
+      <span class="accent" data-i18n="hero_title2">To You.</span>
+    </h1>
+    <p class="hero-sub" data-i18n="hero_sub">Luxury car care delivered anywhere in Dubai. Your Lamborghini deserves a Lamborghini service.</p>
+    <div class="hero-cta">
+      <a href="#booking" class="btn-primary" data-i18n="hero_cta1">Book Now</a>
+      <a href="#packages" class="btn-secondary" data-i18n="hero_cta2">View Packages</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">500+</div>
+    <div class="stat-label" data-i18n="stat1">Cars Detailed</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label" data-i18n="stat2">Rating</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">2H</div>
+    <div class="stat-label" data-i18n="stat3">Response Time</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label" data-i18n="stat4">Satisfaction</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-tag" data-i18n="services_tag">What We Offer</div>
+  <h2 class="section-title" data-i18n="services_title">OUR<br>SERVICES</h2>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-icon">🚿</span>
+      <div class="service-name" data-i18n="s1_name">Exterior Wash</div>
+      <p class="service-desc" data-i18n="s1_desc">Full exterior cleaning using premium pH-neutral products safe for all paint types and ceramic coatings.</p>
+      <ul class="service-items">
+        <li data-i18n="s1_i1">Hand wash & rinse</li>
+        <li data-i18n="s1_i2">Wheel & tire cleaning</li>
+        <li data-i18n="s1_i3">Window cleaning</li>
+        <li data-i18n="s1_i4">Door jambs cleaning</li>
+        <li data-i18n="s1_i5">Streak-free drying</li>
+      </ul>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">✨</span>
+      <div class="service-name" data-i18n="s2_name">Interior Clean</div>
+      <p class="service-desc" data-i18n="s2_desc">Deep interior cleaning that restores the showroom feel of your luxury cabin.</p>
+      <ul class="service-items">
+        <li data-i18n="s2_i1">Vacuum & dust removal</li>
+        <li data-i18n="s2_i2">Dashboard & console wipe</li>
+        <li data-i18n="s2_i3">Leather conditioning</li>
+        <li data-i18n="s2_i4">Odour elimination</li>
+        <li data-i18n="s2_i5">Glass interior polish</li>
+      </ul>
+    </div>
+    <div class="service-card reveal">
+      <span class="service-icon">👑</span>
+      <div class="service-name" data-i18n="s3_name">Full Detail</div>
+      <p class="service-desc" data-i18n="s3_desc">The complete AquaGold experience — a full transformation inside and out.</p>
+      <ul class="service-items">
+        <li data-i18n="s3_i1">Everything in Exterior</li>
+        <li data-i18n="s3_i2">Everything in Interior</li>
+        <li data-i18n="s3_i3">Paint decontamination</li>
+        <li data-i18n="s3_i4">Tyre dressing</li>
+        <li data-i18n="s3_i5">Final inspection</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="section-tag" data-i18n="packages_tag">Pricing</div>
+  <h2 class="section-title" data-i18n="packages_title">CHOOSE<br>YOUR PLAN</h2>
+  <div class="packages-grid">
+    <div class="package-card reveal">
+      <div class="package-tier" data-i18n="p1_tier">Basic</div>
+      <div class="package-name" data-i18n="p1_name">EXPRESS</div>
+      <div class="package-price">
+        <span class="price-amount">99</span>
+        <span class="price-currency">AED</span>
+      </div>
+      <ul class="package-features">
+        <li data-i18n="p1_f1">Full exterior hand wash</li>
+        <li data-i18n="p1_f2">Wheel & tire clean</li>
+        <li data-i18n="p1_f3">Window cleaning</li>
+        <li data-i18n="p1_f4">Streak-free dry</li>
+      </ul>
+      <a href="#booking" class="btn-secondary" style="display:block;text-align:center" data-i18n="book_btn">Book Now</a>
+    </div>
+    <div class="package-card featured reveal">
+      <div class="package-tier" data-i18n="p2_tier">Popular</div>
+      <div class="package-name" data-i18n="p2_name">PREMIUM</div>
+      <div class="package-price">
+        <span class="price-amount">199</span>
+        <span class="price-currency">AED</span>
+      </div>
+      <ul class="package-features">
+        <li data-i18n="p2_f1">Everything in Express</li>
+        <li data-i18n="p2_f2">Full interior vacuum</li>
+        <li data-i18n="p2_f3">Dashboard & console wipe</li>
+        <li data-i18n="p2_f4">Leather conditioning</li>
+        <li data-i18n="p2_f5">Odour treatment</li>
+      </ul>
+      <a href="#booking" class="btn-primary" style="display:block;text-align:center" data-i18n="book_btn">Book Now</a>
+    </div>
+    <div class="package-card reveal">
+      <div class="package-tier" data-i18n="p3_tier">Elite</div>
+      <div class="package-name" data-i18n="p3_name">ROYAL</div>
+      <div class="package-price">
+        <span class="price-amount">349</span>
+        <span class="price-currency">AED</span>
+      </div>
+      <ul class="package-features">
+        <li data-i18n="p3_f1">Everything in Premium</li>
+        <li data-i18n="p3_f2">Paint decontamination</li>
+        <li data-i18n="p3_f3">Engine bay cleaning</li>
+        <li data-i18n="p3_f4">Tyre dressing & shine</li>
+        <li data-i18n="p3_f5">Post-detail inspection</li>
+        <li data-i18n="p3_f6">Priority scheduling</li>
+      </ul>
+      <a href="#booking" class="btn-secondary" style="display:block;text-align:center" data-i18n="book_btn">Book Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator">
+  <div class="section-tag" data-i18n="calc_tag">Instant Estimate</div>
+  <h2 class="section-title" data-i18n="calc_title">PRICE<br>CALCULATOR</h2>
+  <div class="calc-container reveal">
+    <div class="calc-row">
+      <label class="calc-label" data-i18n="calc_car">Car Size</label>
+      <select class="calc-select" id="calcCar" onchange="calcPrice()">
+        <option value="1" data-i18n="car_sedan">Sedan / Coupe</option>
+        <option value="1.2" data-i18n="car_suv">SUV / Crossover</option>
+        <option value="1.4" data-i18n="car_xlsuv">XL SUV / Van</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label class="calc-label" data-i18n="calc_package">Package</label>
+      <select class="calc-select" id="calcPackage" onchange="calcPrice()">
+        <option value="99" data-i18n="calc_express">Express — from 99 AED</option>
+        <option value="199" data-i18n="calc_premium">Premium — from 199 AED</option>
+        <option value="349" data-i18n="calc_royal">Royal — from 349 AED</option>
+      </select>
+    </div>
+    <div class="calc-result">
+      <div class="calc-result-label" data-i18n="calc_total">Estimated Total</div>
+      <div>
+        <span class="calc-result-price" id="calcResult">99</span>
+        <span class="calc-result-currency">AED</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-tag" data-i18n="how_tag">The Process</div>
+  <h2 class="section-title" data-i18n="how_title">HOW IT<br>WORKS</h2>
+  <div class="steps-grid">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <span class="step-icon">📱</span>
+      <div class="step-title" data-i18n="step1_title">Book Online</div>
+      <p class="step-desc" data-i18n="step1_desc">Choose your package, pick a date & time, and share your location. Takes 60 seconds.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <span class="step-icon">🚗</span>
+      <div class="step-title" data-i18n="step2_title">We Arrive</div>
+      <p class="step-desc" data-i18n="step2_desc">Our certified detailers arrive at your home, office, or anywhere in Dubai with all equipment.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <span class="step-icon">💎</span>
+      <div class="step-title" data-i18n="step3_title">We Detail</div>
+      <p class="step-desc" data-i18n="step3_desc">Premium products, expert hands, zero compromise. You relax while we transform your car.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <span class="step-icon">🏆</span>
+      <div class="step-title" data-i18n="step4_title">Enjoy</div>
+      <p class="step-desc" data-i18n="step4_desc">Your car is showroom-ready. Drive happy. We handle everything — you just enjoy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section id="coverage">
+  <div class="section-tag" data-i18n="coverage_tag">Service Zone</div>
+  <h2 class="section-title" data-i18n="coverage_title">WE COVER<br>ALL DUBAI</h2>
+  <iframe id="map"
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d462560.6828822936!2d54.89730327612459!3d25.076280433866898!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f43496ad9c645%3A0xbde66e5084295162!2sDubai!5e0!3m2!1sen!2sae!4v1716800000000"
+    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+    style="border:0;">
+  </iframe>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="section-tag" data-i18n="booking_tag">Reservations</div>
+  <h2 class="section-title" data-i18n="booking_title">BOOK YOUR<br>DETAIL</h2>
+  <div class="booking-grid">
+    <div class="booking-form">
+      <div class="form-group">
+        <label class="form-label" data-i18n="form_name">Full Name</label>
+        <input type="text" class="form-input" id="fname" placeholder="John Smith">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form_phone">Phone / WhatsApp</label>
+        <input type="tel" class="form-input" id="fphone" placeholder="+971 50 000 0000">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form_car">Car Model</label>
+        <input type="text" class="form-input" id="fcar" placeholder="e.g. Range Rover Vogue 2024">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form_package">Package</label>
+        <select class="form-select" id="fpackage">
+          <option data-i18n="calc_express">Express — 99 AED</option>
+          <option data-i18n="calc_premium">Premium — 199 AED</option>
+          <option data-i18n="calc_royal">Royal — 349 AED</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="date-time-row">
+          <div>
+            <label class="form-label" data-i18n="form_date">Date</label>
+            <input type="date" class="form-input" id="fdate">
+          </div>
+          <div>
+            <label class="form-label" data-i18n="form_time">Time</label>
+            <input type="time" class="form-input" id="ftime">
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form_location">Your Location</label>
+        <button class="geo-btn" onclick="getLocation()">
+          📍 <span data-i18n="geo_btn">Share My Location</span>
+        </button>
+        <div class="geo-status" id="geoStatus"></div>
+        <input type="text" class="form-input" id="flocation" placeholder="Or type your address..." style="margin-top:10px">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form_notes">Notes (optional)</label>
+        <textarea class="form-textarea" id="fnotes" placeholder="Any special requests..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="sendBooking()" style="width:100%;font-size:14px" data-i18n="form_submit">Send Booking via WhatsApp</button>
+    </div>
+    <div class="booking-info">
+      <div style="margin-bottom:8px">
+        <div class="section-tag" data-i18n="contact_tag">Contact Us Directly</div>
+      </div>
+      <a href="https://wa.me/971500000000" class="contact-card" target="_blank">
+        <div class="contact-icon">💬</div>
+        <div>
+          <div class="contact-label">WhatsApp</div>
+          <div class="contact-value">+971 50 000 0000</div>
+        </div>
+      </a>
+      <a href="tel:+971500000000" class="contact-card">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label" data-i18n="contact_call">Call Us</div>
+          <div class="contact-value">+971 50 000 0000</div>
+        </div>
+      </a>
+      <a href="mailto:hello@aquagold.ae" class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">hello@aquagold.ae</div>
+        </div>
+      </a>
+      <div style="padding:28px;border:1px solid rgba(200,255,0,0.1);margin-top:8px">
+        <div class="section-tag" style="margin-bottom:12px" data-i18n="hours_tag">Working Hours</div>
+        <div style="font-family:'Space Mono',monospace;font-size:13px;color:rgba(232,232,232,0.6);line-height:2">
+          <div data-i18n="hours_week">Mon – Sat: 7:00 AM – 8:00 PM</div>
+          <div data-i18n="hours_sun">Sunday: 9:00 AM – 6:00 PM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual">
+      <canvas id="canvas-about"></canvas>
+    </div>
+    <div class="about-text">
+      <div class="section-tag" data-i18n="about_tag">Our Story</div>
+      <h2 class="section-title" style="font-size:clamp(40px,5vw,72px)" data-i18n="about_title">BORN IN<br>DUBAI</h2>
+      <p data-i18n="about_p1">AquaGold was built for Dubai's elite drivers — people who understand that a car isn't just transport. It's an extension of identity.</p>
+      <p data-i18n="about_p2">We bring certified detailers, professional equipment, and premium products to your door. No waiting, no driving. Just excellence, delivered.</p>
+      <div class="about-values">
+        <div class="value-item">
+          <span class="value-icon">⚡</span>
+          <div class="value-title" data-i18n="val1">Speed</div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">💎</span>
+          <div class="value-title" data-i18n="val2">Quality</div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">🔒</span>
+          <div class="value-title" data-i18n="val3">Trust</div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">🌿</span>
+          <div class="value-title" data-i18n="val4">Eco-Safe</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">AQUA<span style="color:#fff">GOLD</span></div>
+      <p class="footer-desc" data-i18n="footer_desc">Premium mobile car detailing service. We come to you, anywhere in Dubai.</p>
+    </div>
+    <div>
+      <div class="footer-title" data-i18n="footer_services">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services" data-i18n="s1_name">Exterior Wash</a></li>
+        <li><a href="#services" data-i18n="s2_name">Interior Clean</a></li>
+        <li><a href="#services" data-i18n="s3_name">Full Detail</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title" data-i18n="footer_quick">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#packages" data-i18n="nav_packages">Packages</a></li>
+        <li><a href="#calculator" data-i18n="calc_tag">Calculator</a></li>
+        <li><a href="#coverage" data-i18n="nav_coverage">Coverage</a></li>
+        <li><a href="#booking" data-i18n="nav_book">Book Now</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 AQUAGOLD DUBAI. ALL RIGHTS RESERVED.</div>
+    <div class="footer-copy" style="color:rgba(200,255,0,0.3)">POWERED BY DEVIORA.AI</div>
+  </div>
+</footer>
+
+<script>
+// ===================== TRANSLATIONS =====================
+const i18n = {
+  en: {
+    nav_services:'Services', nav_packages:'Packages', nav_how:'How It Works',
+    nav_coverage:'Coverage', nav_book:'Book Now',
+    hero_tag:'Premium Mobile Detailing · Dubai',
+    hero_title1:'We Come', hero_title2:'To You.',
+    hero_sub:'Luxury car care delivered anywhere in Dubai. Your Lamborghini deserves a Lamborghini service.',
+    hero_cta1:'Book Now', hero_cta2:'View Packages',
+    stat1:'Cars Detailed', stat2:'Rating', stat3:'Response Time', stat4:'Satisfaction',
+    services_tag:'What We Offer', services_title:'OUR\nSERVICES',
+    s1_name:'Exterior Wash', s1_desc:'Full exterior cleaning using premium pH-neutral products safe for all paint types and ceramic coatings.',
+    s1_i1:'Hand wash & rinse', s1_i2:'Wheel & tire cleaning', s1_i3:'Window cleaning', s1_i4:'Door jambs cleaning', s1_i5:'Streak-free drying',
+    s2_name:'Interior Clean', s2_desc:'Deep interior cleaning that restores the showroom feel of your luxury cabin.',
+    s2_i1:'Vacuum & dust removal', s2_i2:'Dashboard & console wipe', s2_i3:'Leather conditioning', s2_i4:'Odour elimination', s2_i5:'Glass interior polish',
+    s3_name:'Full Detail', s3_desc:'The complete AquaGold experience — a full transformation inside and out.',
+    s3_i1:'Everything in Exterior', s3_i2:'Everything in Interior', s3_i3:'Paint decontamination', s3_i4:'Tyre dressing', s3_i5:'Final inspection',
+    packages_tag:'Pricing', packages_title:'CHOOSE\nYOUR PLAN',
+    p1_tier:'Basic', p1_name:'EXPRESS', p2_tier:'Popular', p2_name:'PREMIUM', p3_tier:'Elite', p3_name:'ROYAL',
+    p1_f1:'Full exterior hand wash', p1_f2:'Wheel & tire clean', p1_f3:'Window cleaning', p1_f4:'Streak-free dry',
+    p2_f1:'Everything in Express', p2_f2:'Full interior vacuum', p2_f3:'Dashboard & console wipe', p2_f4:'Leather conditioning', p2_f5:'Odour treatment',
+    p3_f1:'Everything in Premium', p3_f2:'Paint decontamination', p3_f3:'Engine bay cleaning', p3_f4:'Tyre dressing & shine', p3_f5:'Post-detail inspection', p3_f6:'Priority scheduling',
+    book_btn:'Book Now',
+    calc_tag:'Instant Estimate', calc_title:'PRICE\nCALCULATOR',
+    calc_car:'Car Size', calc_package:'Package', calc_total:'Estimated Total',
+    car_sedan:'Sedan / Coupe', car_suv:'SUV / Crossover', car_xlsuv:'XL SUV / Van',
+    calc_express:'Express — from 99 AED', calc_premium:'Premium — from 199 AED', calc_royal:'Royal — from 349 AED',
+    how_tag:'The Process', how_title:'HOW IT\nWORKS',
+    step1_title:'Book Online', step1_desc:'Choose your package, pick a date & time, and share your location. Takes 60 seconds.',
+    step2_title:'We Arrive', step2_desc:'Our certified detailers arrive at your home, office, or anywhere in Dubai with all equipment.',
+    step3_title:'We Detail', step3_desc:'Premium products, expert hands, zero compromise. You relax while we transform your car.',
+    step4_title:'Enjoy', step4_desc:'Your car is showroom-ready. Drive happy. We handle everything — you just enjoy.',
+    coverage_tag:'Service Zone', coverage_title:'WE COVER\nALL DUBAI',
+    booking_tag:'Reservations', booking_title:'BOOK YOUR\nDETAIL',
+    form_name:'Full Name', form_phone:'Phone / WhatsApp', form_car:'Car Model',
+    form_package:'Package', form_date:'Date', form_time:'Time',
+    form_location:'Your Location', geo_btn:'Share My Location',
+    form_notes:'Notes (optional)', form_submit:'Send Booking via WhatsApp',
+    contact_tag:'Contact Us Directly', contact_call:'Call Us',
+    hours_tag:'Working Hours', hours_week:'Mon – Sat: 7:00 AM – 8:00 PM', hours_sun:'Sunday: 9:00 AM – 6:00 PM',
+    about_tag:'Our Story', about_title:'BORN IN\nDUBAI',
+    about_p1:"AquaGold was built for Dubai's elite drivers — people who understand that a car isn't just transport. It's an extension of identity.",
+    about_p2:'We bring certified detailers, professional equipment, and premium products to your door. No waiting, no driving. Just excellence, delivered.',
+    val1:'Speed', val2:'Quality', val3:'Trust', val4:'Eco-Safe',
+    footer_desc:'Premium mobile car detailing service. We come to you, anywhere in Dubai.',
+    footer_services:'Services', footer_quick:'Quick Links',
+  },
+  ru: {
+    nav_services:'Услуги', nav_packages:'Пакеты', nav_how:'Как это работает',
+    nav_coverage:'Зона', nav_book:'Записаться',
+    hero_tag:'Премиум мойка с выездом · Дубай',
+    hero_title1:'Мы приедем', hero_title2:'К Вам.',
+    hero_sub:'Элитный уход за автомобилем в любой точке Дубая. Ваш Lamborghini заслуживает сервиса уровня Lamborghini.',
+    hero_cta1:'Записаться', hero_cta2:'Посмотреть пакеты',
+    stat1:'Обслужено авто', stat2:'Рейтинг', stat3:'Время приезда', stat4:'Довольных клиентов',
+    services_tag:'Что мы предлагаем', services_title:'НАШИ\nУСЛУГИ',
+    s1_name:'Мойка кузова', s1_desc:'Полная очистка кузова с использованием pH-нейтральных средств, безопасных для любых покрытий.',
+    s1_i1:'Ручная мойка', s1_i2:'Чистка дисков и шин', s1_i3:'Мойка стёкол', s1_i4:'Чистка порогов', s1_i5:'Сушка без разводов',
+    s2_name:'Чистка салона', s2_desc:'Глубокая очистка салона, которая возвращает ощущение нового автомобиля.',
+    s2_i1:'Уборка и пылесос', s2_i2:'Протирка панели', s2_i3:'Уход за кожей', s2_i4:'Устранение запахов', s2_i5:'Полировка стёкол',
+    s3_name:'Полный детейлинг', s3_desc:'Полный опыт AquaGold — полное преображение снаружи и внутри.',
+    s3_i1:'Всё из кузова', s3_i2:'Всё из салона', s3_i3:'Деконтаминация', s3_i4:'Полировка шин', s3_i5:'Финальная инспекция',
+    packages_tag:'Цены', packages_title:'ВЫБЕРИТЕ\nСВОЙ ПЛАН',
+    p1_tier:'Базовый', p1_name:'ЭКСПРЕСС', p2_tier:'Популярный', p2_name:'ПРЕМИУМ', p3_tier:'Элит', p3_name:'РОЯЛ',
+    p1_f1:'Полная мойка кузова', p1_f2:'Чистка дисков и шин', p1_f3:'Мойка стёкол', p1_f4:'Сушка без разводов',
+    p2_f1:'Всё из Экспресс', p2_f2:'Пылесос салона', p2_f3:'Протирка панели', p2_f4:'Кожаный уход', p2_f5:'Устранение запахов',
+    p3_f1:'Всё из Премиум', p3_f2:'Деконтаминация', p3_f3:'Чистка моторного отсека', p3_f4:'Полировка шин', p3_f5:'Финальная проверка', p3_f6:'Приоритетная запись',
+    book_btn:'Записаться',
+    calc_tag:'Быстрый расчёт', calc_title:'КАЛЬКУЛЯТОР\nЦЕН',
+    calc_car:'Размер авто', calc_package:'Пакет', calc_total:'Итоговая стоимость',
+    car_sedan:'Седан / Купе', car_suv:'SUV / Кроссовер', car_xlsuv:'Большой SUV / Минивэн',
+    calc_express:'Экспресс — от 99 AED', calc_premium:'Премиум — от 199 AED', calc_royal:'Роял — от 349 AED',
+    how_tag:'Процесс', how_title:'КАК ЭТО\nРАБОТАЕТ',
+    step1_title:'Запись онлайн', step1_desc:'Выберите пакет, дату и время, поделитесь локацией. Займёт 60 секунд.',
+    step2_title:'Мы приезжаем', step2_desc:'Наши мастера приезжают домой, в офис или куда угодно в Дубае со всем оборудованием.',
+    step3_title:'Детейлинг', step3_desc:'Премиальные средства, опытные руки, нулевой компромисс. Вы отдыхаете — мы работаем.',
+    step4_title:'Наслаждайтесь', step4_desc:'Ваш авто как из салона. Мы берём на себя всё — вам остаётся только получать удовольствие.',
+    coverage_tag:'Зона обслуживания', coverage_title:'МЫ РАБОТАЕМ\nПО ВСЕМУ ДУБАЮ',
+    booking_tag:'Запись', booking_title:'ЗАБРОНИРУЙТЕ\nДЕТЕЙЛИНГ',
+    form_name:'Имя', form_phone:'Телефон / WhatsApp', form_car:'Модель авто',
+    form_package:'Пакет', form_date:'Дата', form_time:'Время',
+    form_location:'Ваше местоположение', geo_btn:'Определить мою локацию',
+    form_notes:'Примечания (необязательно)', form_submit:'Отправить запись в WhatsApp',
+    contact_tag:'Связаться напрямую', contact_call:'Позвонить',
+    hours_tag:'Часы работы', hours_week:'Пн – Сб: 7:00 – 20:00', hours_sun:'Воскресенье: 9:00 – 18:00',
+    about_tag:'Наша история', about_title:'РОЖДЕНЫ\nВ ДУБАЕ',
+    about_p1:'AquaGold создан для элитных водителей Дубая — тех, кто понимает, что автомобиль — это не просто транспорт. Это продолжение личности.',
+    about_p2:'Мы привозим сертифицированных мастеров, профессиональное оборудование и премиальные средства прямо к вашему порогу.',
+    val1:'Скорость', val2:'Качество', val3:'Доверие', val4:'Эко-безопасность',
+    footer_desc:'Премиум мойка с выездом. Приезжаем к вам в любую точку Дубая.',
+    footer_services:'Услуги', footer_quick:'Навигация',
+  },
+  ar: {
+    nav_services:'الخدمات', nav_packages:'الباقات', nav_how:'كيف يعمل',
+    nav_coverage:'نطاق التغطية', nav_book:'احجز الآن',
+    hero_tag:'تفصيل متنقل فاخر · دبي',
+    hero_title1:'نأتي', hero_title2:'إليك.',
+    hero_sub:'رعاية سيارتك الفاخرة في أي مكان بدبي. لامبورغيني تستحق خدمة لامبورغيني.',
+    hero_cta1:'احجز الآن', hero_cta2:'عرض الباقات',
+    stat1:'سيارة مفصّلة', stat2:'التقييم', stat3:'وقت الاستجابة', stat4:'رضا العملاء',
+    services_tag:'ما نقدمه', services_title:'خدماتنا',
+    s1_name:'غسيل خارجي', s1_desc:'تنظيف خارجي كامل بمنتجات متوازنة الحموضة آمنة لجميع أنواع الطلاء.',
+    s1_i1:'غسيل يدوي', s1_i2:'تنظيف الجنوط والإطارات', s1_i3:'تنظيف الزجاج', s1_i4:'تنظيف الأبواب', s1_i5:'تجفيف بلا آثار',
+    s2_name:'تنظيف داخلي', s2_desc:'تنظيف داخلي عميق يعيد للسيارة مظهر الصالة.',
+    s2_i1:'شفط الغبار', s2_i2:'تلميع لوحة القيادة', s2_i3:'تلميع الجلد', s2_i4:'إزالة الروائح', s2_i5:'تلميع زجاج الداخل',
+    s3_name:'تفصيل كامل', s3_desc:'تجربة AquaGold الكاملة — تحويل شامل من الداخل والخارج.',
+    s3_i1:'كل شيء في الخارجي', s3_i2:'كل شيء في الداخلي', s3_i3:'إزالة الملوثات', s3_i4:'تلميع الإطارات', s3_i5:'فحص نهائي',
+    packages_tag:'الأسعار', packages_title:'اختر\nباقتك',
+    p1_tier:'أساسي', p1_name:'إكسبريس', p2_tier:'الأكثر طلبًا', p2_name:'بريميوم', p3_tier:'النخبة', p3_name:'رويال',
+    p1_f1:'غسيل خارجي كامل', p1_f2:'تنظيف الجنوط والإطارات', p1_f3:'تنظيف الزجاج', p1_f4:'تجفيف بلا آثار',
+    p2_f1:'كل شيء في إكسبريس', p2_f2:'شفط الداخل', p2_f3:'تلميع لوحة القيادة', p2_f4:'تلميع الجلد', p2_f5:'معالجة الروائح',
+    p3_f1:'كل شيء في بريميوم', p3_f2:'إزالة الملوثات', p3_f3:'تنظيف حجرة المحرك', p3_f4:'تلميع الإطارات', p3_f5:'فحص ما بعد التفصيل', p3_f6:'حجز ذو أولوية',
+    book_btn:'احجز الآن',
+    calc_tag:'تقدير فوري', calc_title:'حاسبة\nالأسعار',
+    calc_car:'حجم السيارة', calc_package:'الباقة', calc_total:'الإجمالي التقديري',
+    car_sedan:'سيدان / كوبيه', car_suv:'SUV / كروس أوفر', car_xlsuv:'SUV كبير / فان',
+    calc_express:'إكسبريس — من 99 AED', calc_premium:'بريميوم — من 199 AED', calc_royal:'رويال — من 349 AED',
+    how_tag:'العملية', how_title:'كيف\nيعمل',
+    step1_title:'احجز أونلاين', step1_desc:'اختر باقتك وحدد الموعد وشارك موقعك. يستغرق 60 ثانية.',
+    step2_title:'نصل إليك', step2_desc:'يصل فريقنا إلى منزلك أو مكتبك بكامل المعدات.',
+    step3_title:'نفصّل سيارتك', step3_desc:'منتجات فاخرة وأيدٍ خبيرة. استرح بينما نحول سيارتك.',
+    step4_title:'استمتع', step4_desc:'سيارتك جاهزة كالمعرض. نحن نتكفل بكل شيء.',
+    coverage_tag:'نطاق الخدمة', coverage_title:'نغطي\nكل دبي',
+    booking_tag:'الحجوزات', booking_title:'احجز\nتفصيلك',
+    form_name:'الاسم الكامل', form_phone:'الهاتف / واتساب', form_car:'موديل السيارة',
+    form_package:'الباقة', form_date:'التاريخ', form_time:'الوقت',
+    form_location:'موقعك', geo_btn:'شارك موقعي',
+    form_notes:'ملاحظات (اختياري)', form_submit:'إرسال الحجز عبر واتساب',
+    contact_tag:'تواصل مباشرة', contact_call:'اتصل بنا',
+    hours_tag:'ساعات العمل', hours_week:'الاثنين – السبت: 7:00 ص – 8:00 م', hours_sun:'الأحد: 9:00 ص – 6:00 م',
+    about_tag:'قصتنا', about_title:'وُلدنا\nفي دبي',
+    about_p1:'AquaGold بُني لقائدي النخبة في دبي — أولئك الذين يعرفون أن السيارة ليست مجرد وسيلة نقل. إنها امتداد للهوية.',
+    about_p2:'نحضر مفصّلين معتمدين ومعدات احترافية ومنتجات فاخرة إلى بابك. لا انتظار، لا قيادة. فقط التميز، يُقدَّم إليك.',
+    val1:'السرعة', val2:'الجودة', val3:'الثقة', val4:'صديق للبيئة',
+    footer_desc:'خدمة تفصيل متنقلة فاخرة. نأتي إليك في أي مكان بدبي.',
+    footer_services:'الخدمات', footer_quick:'روابط سريعة',
+  }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  const t = i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+// ===================== CALCULATOR =====================
+function calcPrice() {
+  const car = parseFloat(document.getElementById('calcCar').value);
+  const pkg = parseInt(document.getElementById('calcPackage').value);
+  const total = Math.round(pkg * car);
+  document.getElementById('calcResult').textContent = total;
+}
+
+// ===================== GEOLOCATION =====================
+let userLat = null, userLng = null;
+
+function getLocation() {
+  const status = document.getElementById('geoStatus');
+  const t = i18n[currentLang];
+  status.textContent = '📍 Detecting...';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      status.textContent = `✅ Location captured: ${userLat.toFixed(4)}, ${userLng.toFixed(4)}`;
+      document.getElementById('flocation').value = `${userLat.toFixed(6)}, ${userLng.toFixed(6)}`;
+    },
+    err => { status.textContent = '❌ Could not get location. Please type your address.'; }
+  );
+}
+
+// ===================== BOOKING → WHATSAPP =====================
+function sendBooking() {
+  const name = document.getElementById('fname').value || 'N/A';
+  const phone = document.getElementById('fphone').value || 'N/A';
+  const car = document.getElementById('fcar').value || 'N/A';
+  const pkg = document.getElementById('fpackage').value || 'N/A';
+  const date = document.getElementById('fdate').value || 'N/A';
+  const time = document.getElementById('ftime').value || 'N/A';
+  const loc = document.getElementById('flocation').value || 'N/A';
+  const notes = document.getElementById('fnotes').value || '—';
+  const msg = `🚗 *NEW AQUAGOLD BOOKING*\n\n👤 Name: ${name}\n📞 Phone: ${phone}\n🚘 Car: ${car}\n📦 Package: ${pkg}\n📅 Date: ${date} at ${time}\n📍 Location: ${loc}\n${userLat ? `🗺️ GPS: https://maps.google.com/?q=${userLat},${userLng}\n` : ''}📝 Notes: ${notes}`;
+  const url = `https://wa.me/971500000000?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ===================== CURSOR =====================
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursorTrail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx-6+'px'; cursor.style.top = my-6+'px'; });
+setInterval(() => { tx += (mx-tx)*0.15; ty += (my-ty)*0.15; trail.style.left = tx-18+'px'; trail.style.top = ty-18+'px'; }, 16);
+
+// ===================== THREE.JS HERO =====================
+(function() {
+  const canvas = document.getElementById('canvas-hero');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 0, 5);
+
+  // Particles
+  const count = 3000;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i*3] = (Math.random()-0.5)*20;
+    pos[i*3+1] = (Math.random()-0.5)*20;
+    pos[i*3+2] = (Math.random()-0.5)*20;
+    const t = Math.random();
+    colors[i*3] = t > 0.7 ? 0.78 : 0.06;
+    colors[i*3+1] = t > 0.7 ? 1.0 : 0.06;
+    colors[i*3+2] = 0;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const mat = new THREE.PointsMaterial({ size: 0.04, vertexColors: true, transparent: true, opacity: 0.8 });
+  scene.add(new THREE.Points(geo, mat));
+
+  // Floating torus rings
+  const rings = [];
+  for (let i = 0; i < 3; i++) {
+    const rGeo = new THREE.TorusGeometry(1.5 + i*0.8, 0.008, 16, 100);
+    const rMat = new THREE.MeshBasicMaterial({ color: i===1 ? 0xC8FF00 : 0x333333, transparent: true, opacity: 0.3+i*0.15 });
+    const ring = new THREE.Mesh(rGeo, rMat);
+    ring.rotation.x = Math.PI / (3+i);
+    ring.rotation.y = Math.PI / (5+i);
+    scene.add(ring);
+    rings.push(ring);
+  }
+
+  // Center sphere
+  const sGeo = new THREE.IcosahedronGeometry(0.8, 2);
+  const sMat = new THREE.MeshBasicMaterial({ color: 0xC8FF00, wireframe: true, transparent: true, opacity: 0.15 });
+  const sphere = new THREE.Mesh(sGeo, sMat);
+  scene.add(sphere);
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => { mouseX = (e.clientX/window.innerWidth-0.5)*2; mouseY = (e.clientY/window.innerHeight-0.5)*2; });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = Date.now() * 0.001;
+    rings.forEach((r, i) => { r.rotation.x += 0.003*(i+1)*0.5; r.rotation.y += 0.005*(i+1)*0.3; });
+    sphere.rotation.y += 0.005;
+    sphere.rotation.x += 0.003;
+    camera.position.x += (mouseX*1.5 - camera.position.x) * 0.03;
+    camera.position.y += (-mouseY*1 - camera.position.y) * 0.03;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+})();
+
+// ===================== THREE.JS ABOUT =====================
+(function() {
+  const canvas = document.getElementById('canvas-about');
+  const parent = canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(parent.offsetWidth, parent.offsetHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, parent.offsetWidth/parent.offsetHeight, 0.1, 100);
+  camera.position.set(0,0,4);
+
+  // Car silhouette wireframe using boxes
+  const carParts = [
+    { w:3, h:0.5, d:1.4, y:-0.2, x:0 },     // body
+    { w:1.8, h:0.7, d:1.2, y:0.35, x:-0.1 }, // cabin
+    { w:0.7, h:0.7, d:0.7, y:-0.6, x:-1 },   // wheel FL
+    { w:0.7, h:0.7, d:0.7, y:-0.6, x:1 },    // wheel FR
+  ];
+  const meshes = [];
+  carParts.forEach(p => {
+    const g = new THREE.BoxGeometry(p.w, p.h, p.d);
+    const m = new THREE.MeshBasicMaterial({ color: 0xC8FF00, wireframe: true, transparent: true, opacity: 0.3 });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set(p.x, p.y, 0);
+    scene.add(mesh);
+    meshes.push(mesh);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = Date.now()*0.001;
+    meshes.forEach((m, i) => {
+      m.rotation.y = t * 0.3 + i * 0.5;
+      m.position.y += Math.sin(t + i) * 0.001;
+    });
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ===================== GSAP ANIMATIONS =====================
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+gsap.timeline({ delay: 0.3 })
+  .to('.hero-tag', { opacity:1, y:0, duration:0.6, ease:'power2.out' })
+  .to('.hero-title', { opacity:1, y:0, duration:0.8, ease:'power3.out' }, '-=0.3')
+  .to('.hero-sub', { opacity:1, y:0, duration:0.6, ease:'power2.out' }, '-=0.4')
+  .to('.hero-cta', { opacity:1, y:0, duration:0.6, ease:'power2.out' }, '-=0.3');
+
+// Scroll reveals
+document.querySelectorAll('.reveal').forEach(el => {
+  gsap.to(el, {
+    scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+    opacity: 1, y: 0, duration: 0.7, ease: 'power2.out'
+  });
+});
+</script>
+</body>
+</html>
